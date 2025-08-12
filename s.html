@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masterclass Supercharger: Data Engineering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .tab-btn { transition: all 0.3s ease; border-bottom: 4px solid transparent; padding: 1rem 0.5rem; }
+        .tab-btn.active { border-bottom-color: #2563EB; color: #1E40AF; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .loader { border: 4px solid #e5e7eb; border-top: 4px solid #3b82f6; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .output-box { background-color: #eff6ff; border-left: 4px solid #3b82f6; padding: 1rem; margin-bottom: 1.5rem; border-radius: 0 8px 8px 0; }
+        .output-box h4 { font-weight: 700; color: #1e3a8a; display: flex; align-items: center; margin-bottom: 0.5rem; }
+        .output-box h4 .icon { margin-right: 0.75rem; color: #3b82f6; width: 20px; text-align: center; }
+        .live-insights { background: linear-gradient(135deg, #fef08a, #fde68a); border: 1px solid #facc15; }
+        .purpose-input-group, .other-input { display: none; }
+    </style>
+</head>
+<body class="p-4 sm:p-6">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="p-6 text-center bg-gray-800 text-white">
+            <h1 class="text-2xl sm:text-3xl font-bold">AI Supercharger for "Roadmap to Data Engineering"</h1>
+            <p class="mt-1 text-gray-300">An interactive demo of the complete, end-to-end conversion funnel.</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex border-b bg-white sticky top-0 z-10">
+            <button class="tab-btn active flex-1 text-center font-semibold" onclick="openTab('navigator')">1. Navigator</button>
+            <button id="quiz-tab-btn" class="tab-btn flex-1 text-center font-semibold text-gray-400 cursor-not-allowed" disabled>2. Micro-Quiz</button>
+            <button id="nurture-tab-btn" class="tab-btn flex-1 text-center font-semibold text-gray-400 cursor-not-allowed" disabled>3. Nurture Hub</button>
+            <button id="conversion-tab-btn" class="tab-btn flex-1 text-center font-semibold text-gray-400 cursor-not-allowed" disabled>4. Conversion Hub</button>
+            <button class="tab-btn flex-1 text-center font-semibold" onclick="openTab('implementation')">5. Implementation</button>
+        </div>
+
+        <div class="p-6 sm:p-8">
+            <!-- Tab 1: Career Navigator -->
+            <div id="navigator" class="tab-content active">
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Step 1: Discover Your Path</h3>
+                <p class="text-gray-600 mb-6">Tell us about yourself to generate an instant, personalized career roadmap.</p>
+                <div class="space-y-4">
+                    <div>
+                        <label for="current-role" class="font-semibold text-gray-700">First, what is your current role?</label>
+                        <input type="text" id="current-role" class="w-full mt-2 p-3 border rounded-lg bg-gray-50" placeholder="e.g., SDE, Fresher, Project Manager">
+                    </div>
+                    <div>
+                        <label for="purpose" class="font-semibold text-gray-700">What is your main purpose today?</label>
+                        <select id="purpose" class="w-full mt-2 p-3 border rounded-lg bg-gray-50">
+                            <option value="">-- Select a purpose --</option>
+                            <option value="upskill">Upskill in my current role</option>
+                            <option value="new_role">Pursue a different role</option>
+                            <option value="new_skill">Learn specific new skills</option>
+                        </select>
+                    </div>
+                    
+                    <div id="dream-role-group" class="purpose-input-group space-y-2">
+                        <label for="dream-role" class="font-semibold text-gray-700">What is your dream role?</label>
+                        <input type="text" id="dream-role" class="w-full p-3 border rounded-lg bg-gray-50" placeholder="e.g., Data Engineer, Product Manager">
+                    </div>
+                    <div id="skills-group" class="purpose-input-group space-y-2">
+                         <label for="skills" class="font-semibold text-gray-700">What specific skills do you want to learn?</label>
+                        <input type="text" id="skills" class="w-full p-3 border rounded-lg bg-gray-50" placeholder="e.g., Python, Data Pipelines, System Design">
+                    </div>
+
+                    <button id="nav-generate-btn" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700">Generate My Roadmap & Score</button>
+                </div>
+                <div id="nav-loader" class="hidden flex justify-center items-center my-6"><div class="loader"></div></div>
+                <div id="nav-output" class="hidden mt-6 p-4 bg-gray-50 rounded-lg"></div>
+            </div>
+
+            <!-- Tab 2: Micro-Quiz -->
+            <div id="quiz" class="tab-content">
+                <div id="quiz-content">
+                    <!-- Dynamic quiz content will be injected here -->
+                </div>
+            </div>
+
+            <!-- Tab 3: Personalized Nurture Hub -->
+            <div id="nurture" class="tab-content">
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Step 3: Your Personalized Hub from Scaler</h3>
+                <p class="text-gray-600 mb-6">Based on your quiz answers, our AI generates personalized communications from the Scaler team to keep you engaged.</p>
+                <div id="nurture-loader" class="flex justify-center items-center my-6"><div class="loader"></div></div>
+                <div id="nurture-output" class="hidden space-y-6"></div>
+            </div>
+
+            <!-- Tab 4: Post-Class Conversion Hub -->
+            <div id="conversion" class="tab-content">
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Step 4: Your Conversion Hub from Scaler</h3>
+                <p class="text-gray-600 mb-6">After the class, our AI scores your intent and generates a personalized follow-up from the Scaler team.</p>
+                <button id="simulate-conversion-btn" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700">Simulate Post-Class Experience</button>
+                <div id="conversion-loader" class="hidden flex justify-center items-center my-6"><div class="loader"></div></div>
+                <div id="conversion-output" class="hidden mt-6"></div>
+            </div>
+
+            <!-- Tab 5: Implementation & Tools -->
+            <div id="implementation" class="tab-content">
+                 <h3 class="text-xl font-bold text-gray-800 mb-6">Implementation Plan & Tech Stack</h3>
+                <p class="text-gray-600 mb-6">This shows the tools and timeline to build the full growth engine.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-semibold mb-3">Core Tech Stack</h4>
+                        <ul class="space-y-3 text-gray-600">
+                             <li class="flex items-center"><i class="fas fa-database text-blue-500 w-6"></i> <strong>Data & Storage:</strong> Airtable / Google Sheets</li>
+                            <li class="flex items-center"><i class="fas fa-cogs text-yellow-500 w-6"></i> <strong>Automations:</strong> n8n / Zapier</li>
+                            <li class="flex items-center"><i class="fas fa-brain text-purple-500 w-6"></i> <strong>AI Engine:</strong> Gemini / OpenAI (GPT)</li>
+                            <li class="flex items-center"><i class="fas fa-video text-red-500 w-6"></i> <strong>Video Gen:</strong> Descript / Play.ht</li>
+                            <li class="flex items-center"><i class="fas fa-paper-plane text-green-500 w-6"></i> <strong>Messaging:</strong> SendGrid & Twilio</li>
+                            <li class="flex items-center"><i class="fas fa-calendar-alt text-indigo-500 w-6"></i> <strong>Scheduling:</strong> Calendly / SavvyCal</li>
+                            <li class="flex items-center"><i class="fas fa-chart-line text-orange-500 w-6"></i> <strong>Analytics:</strong> Google Analytics / Heap</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-semibold mb-3">8-Week Implementation Roadmap</h4>
+                        <div class="flex items-center py-2 border-b"><div class="font-semibold text-blue-700 w-28">Weeks 0-1</div><div class="text-gray-700">Setup Landing Page, Form, Airtable & basic email.</div></div>
+                        <div class="flex items-center py-2 border-b"><div class="font-semibold text-blue-700 w-28">Week 2</div><div class="text-gray-700">Build & integrate Micro-Quiz; store answers.</div></div>
+                        <div class="flex items-center py-2 border-b"><div class="font-semibold text-blue-700 w-28">Week 3</div><div class="text-gray-700">Integrate AI outcome generator & one reminder channel.</div></div>
+                        <div class="flex items-center py-2 border-b"><div class="font-semibold text-blue-700 w-28">Week 4</div><div class="text-gray-700">Add multi-channel reminders & "Live Insights" widget.</div></div>
+                        <div class="flex items-center py-2 border-b"><div class="font-semibold text-blue-700 w-28">Week 5</div><div class="text-gray-700">Build dynamic video pipeline & "Career Score".</div></div>
+                        <div class="flex items-center py-2"><div class="font-semibold text-blue-700 w-28">Weeks 6-8</div><div class="text-gray-700">A/B test, optimize, and build "Knowledge Hub".</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let userProfile = {};
+        const quizTabBtn = document.getElementById('quiz-tab-btn');
+        const nurtureTabBtn = document.getElementById('nurture-tab-btn');
+        const conversionTabBtn = document.getElementById('conversion-tab-btn');
+
+        const masterclassContext = `
+            You are an AI assistant for Scaler Academy. Your goal is to get people excited to attend a free masterclass.
+            **Current Date:** Tuesday, August 12, 2025.
+            **Masterclass Title:** Roadmap to Data Engineering
+            **Instructor:** Naman Bhalla (Senior Product Manager & Lead Instructor at Scaler, Ex-Software Developer at Google, Global Rank 135 in Google Kickstart).
+            **Date:** Thursday, 3rd July at 7:30 PM. (Note: This date is in the past relative to the current date, so frame it as a recurring event).
+            **Key Topics:** What a data engineer does, how it differs from data science, designing scalable pipelines, choosing tech stacks, interview processes, and sample questions.
+            **Target Audience:** SDEs looking to upskill or move from service to product companies.
+            **Key Benefit:** Attendees get a certificate from Scaler Academy.
+            **Social Proof:** Alumni have gotten 112% to 300% salary hikes after Scaler.
+        `;
+
+        function openTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            const activeBtn = document.querySelector(`[onclick="openTab('${tabName}')"]`);
+            if(activeBtn) activeBtn.classList.add('active');
+        }
+
+        async function callGeminiApi(prompt) {
+            const apiKey = ""; // Per instructions
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error(`API Error: ${response.status}`);
+            const result = await response.json();
+            if (result.candidates && result.candidates[0].content.parts.length > 0) {
+                return result.candidates[0].content.parts[0].text.replace(/```json|```|html/g, '').trim();
+            }
+            throw new Error("Invalid API response.");
+        }
+        
+        function enableTab(btn) {
+            btn.disabled = false;
+            btn.classList.remove('text-gray-400', 'cursor-not-allowed');
+        }
+
+        // --- Tab 1: Navigator Logic ---
+        const purposeSelect = document.getElementById('purpose');
+        const dreamRoleGroup = document.getElementById('dream-role-group');
+        const skillsGroup = document.getElementById('skills-group');
+
+        purposeSelect.addEventListener('change', () => {
+            const selectedPurpose = purposeSelect.value;
+            dreamRoleGroup.style.display = 'none';
+            skillsGroup.style.display = 'none';
+
+            if (selectedPurpose === 'new_role') {
+                dreamRoleGroup.style.display = 'block';
+            } else if (selectedPurpose === 'new_skill') {
+                skillsGroup.style.display = 'block';
+            }
+        });
+
+        document.getElementById('nav-generate-btn').addEventListener('click', async () => {
+            userProfile.currentRole = document.getElementById('current-role').value;
+            userProfile.purpose = document.getElementById('purpose').value;
+            
+            if (!userProfile.currentRole || !userProfile.purpose) {
+                alert("Please provide your current role and select a purpose.");
+                return;
+            }
+
+            let prompt;
+            let isValid = true;
+
+            switch(userProfile.purpose) {
+                case 'upskill':
+                    prompt = `${masterclassContext}\nA user's current role is "${userProfile.currentRole}" and they want to upskill. Generate a concise roadmap for them to advance in their current career track. The output should be a JSON object with keys "roadmap_html" and "readiness_score" (integer 60-85).`;
+                    break;
+                case 'new_role':
+                    userProfile.dreamRole = document.getElementById('dream-role').value;
+                    if (!userProfile.dreamRole) {
+                        alert("Please enter your dream role.");
+                        isValid = false; break;
+                    }
+                    prompt = `${masterclassContext}\nA user's current role is "${userProfile.currentRole}" and dream role is "${userProfile.dreamRole}". Generate a JSON object with keys "roadmap_html" and "readiness_score" (integer 40-70). The HTML should contain a roadmap.`;
+                    break;
+                case 'new_skill':
+                     userProfile.skills = document.getElementById('skills').value;
+                     if (!userProfile.skills) {
+                        alert("Please enter the skills you want to learn.");
+                        isValid = false; break;
+                    }
+                    prompt = `${masterclassContext}\nA user's current role is "${userProfile.currentRole}" and they want to learn: "${userProfile.skills}". Generate a JSON object with keys "roadmap_html" (which should first suggest a dream role) and "readiness_score" (integer 40-70).`;
+                    break;
+                default: isValid = false; break;
+            }
+
+            if (!isValid) return;
+
+            document.getElementById('nav-loader').style.display = 'flex';
+            const navOutput = document.getElementById('nav-output');
+            navOutput.style.display = 'none';
+
+            try {
+                const response = await callGeminiApi(prompt);
+                const content = JSON.parse(response);
+                navOutput.innerHTML = `
+                    <div class="output-box"><h4><span class="icon"><i class="fas fa-clipboard-list"></i></span> Your Custom Roadmap</h4>${content.roadmap_html}</div>
+                    <div class="output-box"><h4><span class="icon"><i class="fas fa-chart-line"></i></span> Career Readiness Score</h4><p class="text-2xl font-bold text-blue-800">${content.readiness_score} / 100</p><p class="text-sm text-gray-600">This score reflects your current alignment. The best way to boost it is to learn directly from an expert like Naman Bhalla.</p></div>
+                    <div class="mt-4 p-4 border-l-4 border-green-500 bg-green-50"><b>Next Step:</b> This roadmap is your 'what'. To learn the 'how' from an ex-Google expert, register for our free masterclass! Once you simulate registration by clicking below, you can complete the Micro-Quiz.</div>
+                    <button onclick="generateAndOpenQuiz()" class="w-full mt-4 bg-green-600 text-white font-bold py-2 rounded-lg">Simulate Registration & Go to Quiz</button>`;
+                navOutput.style.display = 'block';
+            } catch (e) {
+                navOutput.innerHTML = "<p>Sorry, an error occurred. Please try again.</p>";
+                navOutput.style.display = 'block';
+            } finally {
+                document.getElementById('nav-loader').style.display = 'none';
+            }
+        });
+
+        // --- Tab 2: Quiz Logic ---
+        function generateAndOpenQuiz() {
+            enableTab(quizTabBtn);
+            const quizContent = document.getElementById('quiz-content');
+            let goalLabel = "What is your primary goal for this masterclass?";
+            let goalOptions = '';
+            let challengeLabel = "What's your biggest challenge right now?";
+            let challengeOptions = '';
+
+            switch(userProfile.purpose) {
+                case 'upskill':
+                    goalLabel = `To help you upskill as a ${userProfile.currentRole}, what's your main objective?`;
+                    goalOptions = `<option>Get a promotion or salary hike</option><option>Lead more complex, high-impact projects</option><option>Become a technical expert in my team</option>`;
+                    challengeOptions = `<option>Finding time to learn advanced topics</option><option>Applying new skills in my current projects</option><option>Understanding System Design for scalability</option>`;
+                    break;
+                case 'new_role':
+                    goalLabel = `As you pursue the role of a ${userProfile.dreamRole}, what's the most important outcome for you?`;
+                    goalOptions = `<option>Achieving a significant salary increase</option><option>Working on more interesting technical challenges</option><option>Switching from a service to a product-based company</option>`;
+                    challengeOptions = `<option>Cracking the technical interviews</option><option>Building a portfolio with relevant projects</option><option>Networking with professionals in that role</option>`;
+                    break;
+                case 'new_skill':
+                    goalLabel = `Regarding the skills you listed (${userProfile.skills}), what is your primary goal?`;
+                    goalOptions = `<option>To build a specific side project</option><option>To qualify for new job descriptions</option><option>To add them to my resume for better prospects</option>`;
+                    challengeOptions = `<option>Finding a structured, guided learning path</option><option>Getting hands-on practice with these tools</option><option>Understanding how they fit into real-world applications</option>`;
+                    break;
+            }
+
+            quizContent.innerHTML = `
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Step 2: Complete Your Personalized Quiz</h3>
+                <p class="text-gray-600 mb-6">This helps us tailor the masterclass content for you.</p>
+                <div class="space-y-6">
+                    <div>
+                        <label class="font-semibold text-gray-700">${goalLabel}</label>
+                        <select id="dynamic-goal" class="w-full mt-2 p-3 border rounded-lg bg-gray-50">
+                            ${goalOptions}
+                            <option value="other">Other (please specify)</option>
+                        </select>
+                        <input type="text" id="other-goal" class="w-full mt-2 p-3 border rounded-lg bg-gray-50 other-input" placeholder="Please specify your goal">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-gray-700">${challengeLabel}</label>
+                        <select id="dynamic-challenge" class="w-full mt-2 p-3 border rounded-lg bg-gray-50">
+                            ${challengeOptions}
+                            <option value="other">Other (please specify)</option>
+                        </select>
+                        <input type="text" id="other-challenge" class="w-full mt-2 p-3 border rounded-lg bg-gray-50 other-input" placeholder="Please specify your challenge">
+                    </div>
+                </div>
+                <button id="submit-quiz-btn" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 mt-8">Submit & Unlock My Nurture Hub</button>
+            `;
+            
+            document.getElementById('dynamic-goal').addEventListener('change', (e) => {
+                document.getElementById('other-goal').style.display = e.target.value === 'other' ? 'block' : 'none';
+            });
+            document.getElementById('dynamic-challenge').addEventListener('change', (e) => {
+                document.getElementById('other-challenge').style.display = e.target.value === 'other' ? 'block' : 'none';
+            });
+
+            document.getElementById('submit-quiz-btn').addEventListener('click', handleQuizSubmit);
+            openTab('quiz');
+        }
+
+        async function handleQuizSubmit() {
+            const goalSelect = document.getElementById('dynamic-goal');
+            const challengeSelect = document.getElementById('dynamic-challenge');
+            
+            userProfile.goal = goalSelect.value === 'other' ? document.getElementById('other-goal').value : goalSelect.value;
+            userProfile.challenge = challengeSelect.value === 'other' ? document.getElementById('other-challenge').value : challengeSelect.value;
+            
+            if (!userProfile.goal || !userProfile.challenge) {
+                alert("Please answer both questions.");
+                return;
+            }
+
+            enableTab(nurtureTabBtn);
+            enableTab(conversionTabBtn);
+            openTab('nurture');
+            document.getElementById('nurture-loader').style.display = 'flex';
+            const nurtureOutput = document.getElementById('nurture-output');
+            nurtureOutput.style.display = 'none';
+
+            const prompt = `${masterclassContext}\nBased on a user with goal "${userProfile.goal}" and challenge "${userProfile.challenge}", generate a JSON object with keys "outcome", "email", "sms", and "video_script". Frame these as direct communications from the Scaler team. Use the masterclass context, mentioning the instructor Naman Bhalla and specific topics to make the content highly relevant.`;
+            try {
+                const response = await callGeminiApi(prompt);
+                const content = JSON.parse(response);
+                nurtureOutput.innerHTML = `
+                    <div class="p-4 rounded-lg live-insights mb-6">
+                        <h4 class="text-yellow-800 font-bold flex items-center"><i class="fas fa-fire mr-2"></i> Live Insights from Scaler</h4>
+                        <p class="text-yellow-900 text-sm">🔥 **217 SDEs** from cities like Hyderabad, Bengaluru, and Pune have registered in the last 24 hours.</p>
+                        <p class="text-yellow-900 text-sm">📈 The most common goal is **'To switch from a Service to a Product Company'**.</p>
+                    </div>
+                    <div class="output-box"><h4><span class="icon"><i class="fas fa-bullseye"></i></span> Your Personalized Outcome from Scaler</h4><p>${content.outcome}</p></div>
+                    <div class="output-box"><h4><span class="icon"><i class="fas fa-envelope"></i></span> Personalized Email from Scaler</h4><p>Hi [Name],<br><br>${content.email}</p></div>
+                    <div class="output-box"><h4><span class="icon"><i class="fab fa-whatsapp"></i></span> Personalized SMS from Scaler</h4><p>${content.sms}</p></div>
+                    <div class="output-box"><h4><span class="icon"><i class="fas fa-video"></i></span> Script for Your Personalized Video from Scaler</h4><p>"${content.video_script}"</p></div>`;
+                nurtureOutput.style.display = 'block';
+            } catch (e) {
+                nurtureOutput.innerHTML = "<p>Error generating personalized content.</p>";
+            } finally {
+                document.getElementById('nurture-loader').style.display = 'none';
+            }
+        }
+
+        // --- Tab 4: Conversion Logic ---
+        document.getElementById('simulate-conversion-btn').addEventListener('click', async () => {
+            document.getElementById('conversion-loader').style.display = 'flex';
+            const conversionOutput = document.getElementById('conversion-output');
+            conversionOutput.style.display = 'none';
+            const prompt = `${masterclassContext}\nA user with goal "${userProfile.goal}" attended our masterclass. Generate a JSON object with keys "lead_score" (integer 60-100) and "email_body". The email should be a personal follow-up from the Scaler team, grant access to a 'Post-Class Knowledge Hub', and have a CTA to book a call.`;
+            try {
+                const response = await callGeminiApi(prompt);
+                const content = JSON.parse(response);
+                conversionOutput.innerHTML = `
+                    <div class="output-box"><h4><span class="icon"><i class="fas fa-tachometer-alt"></i></span> AI Lead Score from Scaler</h4><p class="text-2xl font-bold text-blue-800">${content.lead_score} / 100</p><p class="text-sm text-gray-600">This high-intent lead should be routed to a senior consultant from the Scaler team.</p></div>
+                    <div class="output-box"><h4><span class="icon"><i class="fas fa-paper-plane"></i></span> Personalized Follow-Up from Scaler</h4><p><strong>Subject: Your Data Engineering Resources & Next Steps from Scaler</strong></p><p>Hi [Name],<br><br>${content.email_body.replace(/\n/g, '<br>')}</p></div>
+                    <div class="mt-6 p-4 border rounded-lg">
+                        <h4 class="font-bold text-lg mb-2">Your Post-Class Knowledge Hub from Scaler (Access for 72 hours)</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><i class="fas fa-video text-red-500 mr-2"></i>Full Masterclass Recording</li>
+                            <li><i class="fas fa-file-pdf text-red-500 mr-2"></i>Downloadable Presentation Slides (PDF)</li>
+                            <li><i class="fas fa-link text-blue-500 mr-2"></i>Curated List of Learning Resources</li>
+                            <li class="font-bold mt-2 pt-2 border-t"><i class="fas fa-calendar-check text-green-500 mr-2"></i><a href="#" class="text-green-600 hover:underline">Book Your Free Career Strategy Call with a Scaler Mentor</a></li>
+                        </ul>
+                    </div>
+                `;
+                conversionOutput.style.display = 'block';
+            } catch (e) {
+                conversionOutput.innerHTML = "<p>Error generating follow-up.</p>";
+            } finally {
+                document.getElementById('conversion-loader').style.display = 'none';
+            }
+        });
+        
+        // --- Initialize Tab Button OnClick Handlers ---
+        quizTabBtn.onclick = () => openTab('quiz');
+        nurtureTabBtn.onclick = () => openTab('nurture');
+        conversionTabBtn.onclick = () => openTab('conversion');
+        document.querySelector('[onclick="openTab(\'implementation\')"]').onclick = () => openTab('implementation');
+    </script>
+</body>
+</html>
